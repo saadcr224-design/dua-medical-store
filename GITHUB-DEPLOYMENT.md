@@ -30,3 +30,15 @@ This is a shared-backend deployment, not an independent database migration. Orig
 `npm run build` generates the production manifest and both API routes. `node tests/hosting-proxy.test.mjs` checks forwarding, session cookies, origin protection, authentication errors and backend failures (Node 22.18+).
 
 Host-specific deployments must still be verified in Vercel/Netlify after redeploying. This repository does not contain their account credentials or deployment access.
+
+## Delete bills from the Report portal (backend step)
+
+The Report portal shows a delete button (trash icon) on every bill. It sends `{action:'bill_delete', bill:{id}, restock, opId}` to `/api/store`. The Vercel/Netlify proxy forwards this to the Sites backend, so **the backend must be updated once** or deleting returns "Unknown action":
+
+1. In the Sites backend source, publish the updated `lib/reports-server.ts` (it now exports `billDelete`).
+2. In the backend's `app/api/store/route.ts`, import it: `import {reports,expenseAction,billDelete} from '@/lib/reports-server';`
+3. Next to the expense line `if(b.action==='expense_save'||b.action==='expense_delete')return await expenseAction(b);`, add:
+   `if(b.action==='bill_delete')return await billDelete(b);`
+4. Publish the backend on Sites.
+
+Deleting removes the bill permanently from reports and from sales/profit totals. When "Return items to stock" is ticked, the bill's quantities are added back to the medicines.
