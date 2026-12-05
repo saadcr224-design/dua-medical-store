@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {api} from '@/lib/offline';
-const defaults={name:'DUA MEDICAL STORE',owner:'',phone:'',email:'',address:'',license:'',footer:'Thank you for visiting.',logo:''};
+const defaults={name:'DUA MEDICAL STORE',owner:'',phone:'',email:'',address:'Opposite THQ Hospital, Chota Lahor',license:'',footer:'Thank you for visiting.',logo:''};
 export default function StoreSettings({profile,online,onSaved}:{profile:any;online:boolean;onSaved:()=>Promise<void>}){
  const [draft,setDraft]=useState({...defaults,...profile}),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function logo(file?:File){if(!file)return;setBusy(true);setMessage('');try{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Choose a PNG, JPG or WebP up to 5 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,320/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d')!.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let data=canvas.toDataURL('image/png');if(data.length>180000)data=canvas.toDataURL('image/webp',.8);if(data.length>180000)throw new Error('Choose a simpler or smaller logo.');setDraft((d:any)=>({...d,logo:data}));setMessage('Logo ready. Save store details to apply it.');}catch(e:any){setMessage(e.message)}finally{setBusy(false)}}
